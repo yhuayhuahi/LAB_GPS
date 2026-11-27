@@ -106,23 +106,23 @@ export const LiquidationGenerator: React.FC<Props> = ({ onCreated }) => {
             <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-lg px-3 py-2">No hay ventas pendientes de liquidar en este período.</div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto border-2 border-slate-300 rounded-xl">
                 <table className="w-full text-sm">
-                  <thead><tr className="text-2xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
-                    <th className="text-left py-2">Título</th><th className="text-right px-2">Unid.</th><th className="text-right px-2">Precio</th><th className="text-right px-2">Comisión</th><th className="text-right px-2">Subtotal ventas</th><th className="text-right">Subtotal comisión</th>
+                  <thead className="bg-slate-100"><tr className="text-2xs uppercase tracking-wide text-slate-700 border-b-2 border-slate-300">
+                    <th className="text-left px-3 py-2.5">Título</th><th className="text-right px-3 py-2.5">Unid.</th><th className="text-right px-3 py-2.5">Precio</th><th className="text-right px-3 py-2.5">Comisión</th><th className="text-right px-3 py-2.5">Subtotal ventas</th><th className="text-right px-3 py-2.5">Subtotal comisión</th>
                   </tr></thead>
                   <tbody>
                     {preview.details.map((d, i) => (
-                      <tr key={`${d.product_id}-${i}`} className="border-b border-slate-100">
-                        <td className="py-2"><span className="font-medium text-slate-900">{d.title_snapshot}</span> <span className="text-2xs text-slate-400 font-mono">{d.code_snapshot}</span></td>
-                        <td className="text-right px-2">{d.quantity}</td><td className="text-right px-2">{formatPEN(d.unit_price)}</td><td className="text-right px-2">{formatPEN(d.unit_commission)}</td>
-                        <td className="text-right px-2 font-semibold">{formatPEN(d.gross_subtotal)}</td><td className="text-right">{formatPEN(d.commission_subtotal)}</td>
+                      <tr key={`${d.product_id}-${i}`} className="border-b-2 border-slate-200 last:border-b-0">
+                        <td className="px-3 py-2.5"><span className="font-medium text-slate-900">{d.title_snapshot}</span> <span className="text-2xs text-slate-400 font-mono">{d.code_snapshot}</span></td>
+                        <td className="text-right px-3 py-2.5">{d.quantity}</td><td className="text-right px-3 py-2.5">{formatPEN(d.unit_price)}</td><td className="text-right px-3 py-2.5">{formatPEN(d.unit_commission)}</td>
+                        <td className="text-right px-3 py-2.5 font-semibold">{formatPEN(d.gross_subtotal)}</td><td className="text-right px-3 py-2.5">{formatPEN(d.commission_subtotal)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-2xs text-slate-400">La comisión es fija por título (RN-06) y se toma de lo registrado en cada venta; no puede modificarse aquí.</p>
+              <p className="text-2xs text-slate-400">La comisión es fija por título y se toma de lo registrado en cada venta; no puede modificarse manualmente.</p>
               <div>
                 <label className="block text-2xs font-semibold text-slate-600 mb-1">Observaciones (opcional)</label>
                 <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />

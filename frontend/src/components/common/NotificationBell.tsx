@@ -76,7 +76,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ onOpenReplen
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-w-[90vw] bg-white border border-slate-200 rounded-xl shadow-xl z-50">
+        <div className="fixed left-3 right-3 top-[4.25rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white border-2 border-slate-200 rounded-xl shadow-xl z-50">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
             <span className="text-sm font-bold text-slate-900">Notificaciones</span>
             {unread > 0 && (

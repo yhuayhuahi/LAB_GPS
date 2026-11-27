@@ -18,6 +18,6 @@ export const validateDeliveredQty = (raw: string, requested: number, central: nu
   if (!/^\d+$/.test(v)) return 'Solo enteros mayores o iguales a 0';
   const n = Number(v);
   if (n > requested) return `No puede superar lo solicitado (${requested})`;
-  if (n > central) return `RN-01: el almacén solo tiene ${central}`;
+  if (n > central) return `Stock insuficiente en almacén (disponible: ${central})`;
   return null;
 };

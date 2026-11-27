@@ -40,7 +40,7 @@ export const LiquidationsView: React.FC = () => {
           <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center"><Receipt className="w-5 h-5 text-indigo-600" /></div>
           <div>
             <h2 className="text-xl font-bold text-slate-900">Liquidaciones y Cobranzas</h2>
-            <p className="text-xs text-slate-500">HU-15 • calcule lo que cada distribuidora debe entregar · HU-16 • registre los cobros y controle las deudas.</p>
+            <p className="text-xs text-slate-500">Cálculo de liquidaciones por distribuidora, registro de cobros y control de saldos pendientes.</p>
           </div>
         </div>
         <div className="flex gap-2">

@@ -116,9 +116,9 @@ export const LoginView: React.FC = () => {
           </button>
         </form>
 
-        {/* Acceso Rápido Demo para Evaluación (Sprint 1 + Sprint 2) */}
+        {/* Acceso Rápido Demo */}
         <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-          <p className="text-xs text-slate-500 font-semibold mb-2">Accesos Demo por Rol (Sprint 1 y 2):</p>
+          <p className="text-xs text-slate-500 font-semibold mb-2">Accesos Rápidos de Demostración:</p>
           <div className="flex flex-col gap-1.5">
             <button
               type="button"
@@ -141,7 +141,7 @@ export const LoginView: React.FC = () => {
               onClick={() => handleFillDemo('distribuidor.trilce@editorialqsy.com')}
               className="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 py-1.5 px-3 rounded-lg transition-colors cursor-pointer text-left flex justify-between items-center"
             >
-              <span>🏪 Distribuidor Trilce (RN-05)</span>
+              <span>🏪 Distribuidor Sede Trilce</span>
               <span className="text-2xs text-emerald-500 font-mono">distribuidor.trilce@...</span>
             </button>
           </div>

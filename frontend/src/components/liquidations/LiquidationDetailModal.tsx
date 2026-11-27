@@ -107,23 +107,23 @@ export const LiquidationDetailModal: React.FC<Props> = ({ liquidationId, canColl
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto border-2 border-slate-300 rounded-xl">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-2xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
-                    <th className="text-left py-2 pr-2">Título</th><th className="text-right px-2">Unid.</th><th className="text-right px-2">Precio</th>
-                    <th className="text-right px-2">Comisión</th><th className="text-right px-2">Subtotal ventas</th><th className="text-right pl-2">Subtotal comisión</th>
+                  <tr className="text-2xs uppercase tracking-wide text-slate-700 bg-slate-100 border-b-2 border-slate-300">
+                    <th className="text-left px-3 py-2.5">Título</th><th className="text-right px-3 py-2.5">Unid.</th><th className="text-right px-3 py-2.5">Precio</th>
+                    <th className="text-right px-3 py-2.5">Comisión</th><th className="text-right px-3 py-2.5">Subtotal ventas</th><th className="text-right px-3 py-2.5">Subtotal comisión</th>
                   </tr>
                 </thead>
                 <tbody>
                   {liq.details?.map((d) => (
-                    <tr key={d.id} className="border-b border-slate-100">
-                      <td className="py-2 pr-2"><div className="font-medium text-slate-900">{d.title_snapshot}</div><div className="text-2xs text-slate-400 font-mono">{d.code_snapshot}</div></td>
-                      <td className="text-right px-2">{d.quantity}</td>
-                      <td className="text-right px-2">{formatPEN(d.unit_price)}</td>
-                      <td className="text-right px-2">{formatPEN(d.unit_commission)}</td>
-                      <td className="text-right px-2 font-semibold">{formatPEN(d.gross_subtotal)}</td>
-                      <td className="text-right pl-2">{formatPEN(d.commission_subtotal)}</td>
+                    <tr key={d.id} className="border-b-2 border-slate-200 last:border-b-0">
+                      <td className="px-3 py-2.5"><div className="font-medium text-slate-900">{d.title_snapshot}</div><div className="text-2xs text-slate-400 font-mono">{d.code_snapshot}</div></td>
+                      <td className="text-right px-3 py-2.5">{d.quantity}</td>
+                      <td className="text-right px-3 py-2.5">{formatPEN(d.unit_price)}</td>
+                      <td className="text-right px-3 py-2.5">{formatPEN(d.unit_commission)}</td>
+                      <td className="text-right px-3 py-2.5 font-semibold">{formatPEN(d.gross_subtotal)}</td>
+                      <td className="text-right px-3 py-2.5">{formatPEN(d.commission_subtotal)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -134,14 +134,14 @@ export const LiquidationDetailModal: React.FC<Props> = ({ liquidationId, canColl
             <div>
               <h4 className="text-xs font-semibold text-slate-700 mb-1">Historial de cobros</h4>
               {liq.payments && liq.payments.length > 0 ? (
-                <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                <div className="overflow-x-auto border-2 border-slate-300 rounded-xl">
                   <table className="w-full text-xs">
-                    <thead className="bg-slate-50 text-slate-500"><tr><th className="text-left p-2">Fecha</th><th className="text-left p-2">Método</th><th className="text-left p-2">Referencia</th><th className="text-right p-2">Monto</th><th className="text-left p-2">Registró</th></tr></thead>
+                    <thead className="bg-slate-100 text-slate-700 border-b-2 border-slate-300"><tr><th className="text-left p-2.5">Fecha</th><th className="text-left p-2.5">Método</th><th className="text-left p-2.5">Referencia</th><th className="text-right p-2.5">Monto</th><th className="text-left p-2.5">Registró</th></tr></thead>
                     <tbody>
                       {liq.payments.map((p) => (
-                        <tr key={p.id} className="border-t border-slate-100">
-                          <td className="p-2">{formatIsoDate(p.payment_date)}</td><td className="p-2">{METHOD_LABEL[p.payment_method]}</td>
-                          <td className="p-2">{p.evidence || '—'}</td><td className="p-2 text-right font-semibold">{formatPEN(p.amount)}</td><td className="p-2">{p.registered_by_name}</td>
+                        <tr key={p.id} className="border-t-2 border-slate-200">
+                          <td className="p-2.5">{formatIsoDate(p.payment_date)}</td><td className="p-2.5">{METHOD_LABEL[p.payment_method]}</td>
+                          <td className="p-2.5">{p.evidence || '—'}</td><td className="p-2.5 text-right font-semibold">{formatPEN(p.amount)}</td><td className="p-2.5">{p.registered_by_name}</td>
                         </tr>
                       ))}
                     </tbody>

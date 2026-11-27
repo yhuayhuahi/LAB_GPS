@@ -18,6 +18,7 @@ export const ProductsView: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formCode, setFormCode] = useState('');
   const [formTitle, setFormTitle] = useState('');
+  const [formCategory, setFormCategory] = useState<'QSY' | 'PK' | 'KUSI'>('QSY');
   const [formLevel, setFormLevel] = useState('Básico');
   const [formIsbn, setFormIsbn] = useState('');
   const [formPrice, setFormPrice] = useState<number | ''>('');
@@ -46,6 +47,7 @@ export const ProductsView: React.FC = () => {
   const handleOpenCreateModal = () => {
     setFormCode('');
     setFormTitle('');
+    setFormCategory('QSY');
     setFormLevel('Básico');
     setFormIsbn('');
     setFormPrice('');
@@ -80,6 +82,7 @@ export const ProductsView: React.FC = () => {
       const created = await api.products.create({
         code: formCode.toUpperCase(),
         title: formTitle,
+        category_code: formCategory,
         education_level: formLevel,
         isbn: formIsbn || null,
         public_price: priceNum,
@@ -185,11 +188,11 @@ export const ProductsView: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div className="bg-white rounded-2xl border-2 border-slate-300 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                <tr className="bg-slate-100 border-b-2 border-slate-300 text-xs font-bold text-slate-700 uppercase tracking-wider">
                   <th className="py-3.5 px-4 sm:px-6">Código / Título</th>
                   <th className="py-3.5 px-4">Nivel</th>
                   <th className="py-3.5 px-4 text-right">Precio Venta (PVP)</th>
@@ -198,13 +201,20 @@ export const ProductsView: React.FC = () => {
                   <th className="py-3.5 px-4 text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y-2 divide-slate-200 text-sm">
                 {filteredProducts.map((p) => {
                   const margin = Number(p.public_price) - Number(p.fixed_commission);
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-4 px-4 sm:px-6">
-                        <div className="font-mono text-xs font-bold text-indigo-700">{p.code}</div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-xs font-bold text-indigo-700">{p.code}</span>
+                          {p.category_code && (
+                            <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                              {p.category_code}
+                            </span>
+                          )}
+                        </div>
                         <div className="font-semibold text-slate-900 mt-0.5">{p.title}</div>
                         {p.isbn && <div className="text-xs text-slate-400">ISBN: {p.isbn}</div>}
                       </td>
@@ -243,7 +253,7 @@ export const ProductsView: React.FC = () => {
       {/* MODAL: Nueva Publicación */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
               <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-indigo-600" />
@@ -265,7 +275,7 @@ export const ProductsView: React.FC = () => {
             )}
 
             <form onSubmit={handleCreateProduct} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Código Editorial *</label>
                   <input
@@ -277,6 +287,21 @@ export const ProductsView: React.FC = () => {
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:bg-white"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Línea / Categoría *</label>
+                  <select
+                    value={formCategory}
+                    onChange={(e) => setFormCategory(e.target.value as 'QSY' | 'PK' | 'KUSI')}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                  >
+                    <option value="QSY">QSY (Quechua)</option>
+                    <option value="PK">PK (Pakarina)</option>
+                    <option value="KUSI">KUSI (Infantil / Otros)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Nivel Educativo *</label>
                   <select
@@ -290,6 +315,16 @@ export const ProductsView: React.FC = () => {
                     <option value="Especializado">Especializado / Médico</option>
                     <option value="Diccionario">Diccionario</option>
                   </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Código ISBN (Opcional)</label>
+                  <input
+                    type="text"
+                    placeholder="978-612-48123-0-1"
+                    value={formIsbn}
+                    onChange={(e) => setFormIsbn(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                  />
                 </div>
               </div>
 
@@ -305,20 +340,9 @@ export const ProductsView: React.FC = () => {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Código ISBN (Opcional)</label>
-                <input
-                  type="text"
-                  placeholder="978-612-48123-0-1"
-                  value={formIsbn}
-                  onChange={(e) => setFormIsbn(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-                />
-              </div>
-
               {/* Precios y comisiones con cálculo en tiempo real */}
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                       Precio Oficial (S/) *

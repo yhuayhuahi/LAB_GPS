@@ -196,8 +196,8 @@ export const ReplenishmentsView: React.FC<Props> = ({ focusRequestId, onFocusHan
             <h2 className="text-xl font-bold text-slate-900">{isDistributor ? 'Solicitudes de Reposición' : 'Reabastecimiento de Distribuidoras'}</h2>
             <p className="text-xs text-slate-500">
               {isDistributor
-                ? 'HU-13 • Pida libros formalmente a Logística indicando títulos y cantidades.'
-                : 'HU-14 • Revise entregas previas, ventas y saldo antes de viajar; luego registre la entrega.'}
+                ? 'Solicite libros a Logística indicando títulos y cantidades.'
+                : 'Revise entregas previas, ventas y saldo actual antes de registrar la entrega.'}
             </p>
           </div>
         </div>
@@ -290,7 +290,7 @@ export const ReplenishmentsView: React.FC<Props> = ({ focusRequestId, onFocusHan
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Solicitar Reposición</h3>
-                <p className="text-2xs text-indigo-600 font-semibold uppercase">HU-13 • Se envía a Logística como “Pendiente”</p>
+                <p className="text-2xs text-indigo-600 font-semibold uppercase">La solicitud se enviará a Logística con estado Pendiente</p>
               </div>
               <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-5 h-5" /></button>
             </div>
@@ -405,35 +405,35 @@ export const ReplenishmentsView: React.FC<Props> = ({ focusRequestId, onFocusHan
                   <button onClick={() => setDetail(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-5 h-5" /></button>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto border-2 border-slate-300 rounded-xl">
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="text-2xs uppercase tracking-wide text-slate-500 border-b border-slate-200">
-                        <th className="text-left py-2 pr-2">Título</th>
-                        <th className="text-right px-2">Solicitado</th>
-                        <th className="text-right px-2">Entregado antes</th>
-                        <th className="text-right px-2">Ventas</th>
-                        <th className="text-right px-2">Saldo en sede</th>
-                        <th className="text-right px-2">Almacén</th>
-                        <th className="text-right pl-2">{detail.status === 'PENDING' ? 'Entregar' : 'Entregado'}</th>
+                    <thead className="bg-slate-100">
+                      <tr className="text-2xs uppercase tracking-wide text-slate-700 border-b-2 border-slate-300">
+                        <th className="text-left px-3 py-2.5">Título</th>
+                        <th className="text-right px-3 py-2.5">Solicitado</th>
+                        <th className="text-right px-3 py-2.5">Entregado antes</th>
+                        <th className="text-right px-3 py-2.5">Ventas</th>
+                        <th className="text-right px-3 py-2.5">Saldo en sede</th>
+                        <th className="text-right px-3 py-2.5">Almacén</th>
+                        <th className="text-right px-3 py-2.5">{detail.status === 'PENDING' ? 'Entregar' : 'Entregado'}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {detail.items.map((it, i) => (
-                        <tr key={it.id} className="border-b border-slate-100 align-top">
-                          <td className="py-2 pr-2">
+                        <tr key={it.id} className="border-b-2 border-slate-200 last:border-b-0 align-top">
+                          <td className="px-3 py-2.5">
                             <div className="font-medium text-slate-900">{it.product_title}</div>
                             <div className="text-2xs text-slate-400 font-mono">{it.product_code}</div>
                           </td>
-                          <td className="text-right px-2 py-2 font-semibold">{it.requested_quantity}</td>
-                          <td className="text-right px-2 py-2">{it.insight?.delivered_total ?? '-'}</td>
-                          <td className="text-right px-2 py-2">{it.insight?.sold_total ?? '-'}</td>
-                          <td className="text-right px-2 py-2">
+                          <td className="text-right px-3 py-2.5 font-semibold">{it.requested_quantity}</td>
+                          <td className="text-right px-3 py-2.5">{it.insight?.delivered_total ?? '-'}</td>
+                          <td className="text-right px-3 py-2.5">{it.insight?.sold_total ?? '-'}</td>
+                          <td className="text-right px-3 py-2.5">
                             <span className={(it.insight?.current_balance ?? 0) <= 3 ? 'text-rose-600 font-bold' : 'text-slate-800'}>{it.insight?.current_balance ?? '-'}</span>
                             {!!it.insight?.other_exits && <div className="text-2xs text-slate-400">({it.insight.other_exits} otras salidas)</div>}
                           </td>
-                          <td className="text-right px-2 py-2">{it.insight?.central_available ?? '-'}</td>
-                          <td className="text-right pl-2 py-2">
+                          <td className="text-right px-3 py-2.5">{it.insight?.central_available ?? '-'}</td>
+                          <td className="text-right px-3 py-2.5">
                             {detail.status === 'PENDING' ? (
                               <div>
                                 <input
@@ -491,19 +491,19 @@ export const ReplenishmentsView: React.FC<Props> = ({ focusRequestId, onFocusHan
                     {!!detail.movements?.length && (
                       <div>
                         <h4 className="text-xs font-semibold text-slate-700 mb-1">Movimientos de inventario registrados</h4>
-                        <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                        <div className="overflow-x-auto border-2 border-slate-300 rounded-xl">
                           <table className="w-full text-xs">
-                            <thead className="bg-slate-50 text-slate-500">
-                              <tr><th className="text-left p-2">Título</th><th className="text-left p-2">Movimiento</th><th className="text-left p-2">Ubicación</th><th className="text-right p-2">Cant.</th><th className="text-left p-2">Responsable</th></tr>
+                            <thead className="bg-slate-100 text-slate-700 border-b-2 border-slate-300">
+                              <tr><th className="text-left p-2.5">Título</th><th className="text-left p-2.5">Movimiento</th><th className="text-left p-2.5">Ubicación</th><th className="text-right p-2.5">Cant.</th><th className="text-left p-2.5">Responsable</th></tr>
                             </thead>
                             <tbody>
                               {detail.movements.map((m) => (
-                                <tr key={m.id} className="border-t border-slate-100">
-                                  <td className="p-2">{m.product_title}</td>
-                                  <td className="p-2">{m.movement_type === 'REPLENISHMENT_OUT' ? 'Salida' : 'Entrada'}</td>
-                                  <td className="p-2">{m.location_type === 'CENTRAL' ? 'Almacén Central' : m.branch_name}</td>
-                                  <td className="p-2 text-right font-semibold">{m.quantity}</td>
-                                  <td className="p-2">{m.performed_by_name}</td>
+                                <tr key={m.id} className="border-t-2 border-slate-200">
+                                  <td className="p-2.5">{m.product_title}</td>
+                                  <td className="p-2.5">{m.movement_type === 'REPLENISHMENT_OUT' ? 'Salida' : 'Entrada'}</td>
+                                  <td className="p-2.5">{m.location_type === 'CENTRAL' ? 'Almacén Central' : m.branch_name}</td>
+                                  <td className="p-2.5 text-right font-semibold">{m.quantity}</td>
+                                  <td className="p-2.5">{m.performed_by_name}</td>
                                 </tr>
                               ))}
                             </tbody>

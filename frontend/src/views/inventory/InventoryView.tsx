@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { formatDbDateTime } from '../../utils/date';
 import type {
   Branch,
   CriticalStockAlert,
@@ -44,6 +45,8 @@ export const InventoryView: React.FC = () => {
   const [exitJustification, setExitJustification] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [entryModalError, setEntryModalError] = useState<string | null>(null);
+  const [exitModalError, setExitModalError] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
@@ -83,7 +86,11 @@ export const InventoryView: React.FC = () => {
 
   const handleCreateCentralEntry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!entryProductId || entryQuantity <= 0) return;
+    setEntryModalError(null);
+    if (!entryProductId || entryQuantity <= 0) {
+      setEntryModalError('Seleccione una publicación y una cantidad válida.');
+      return;
+    }
     try {
       setIsSubmitting(true);
       await api.inventory.addCentralStock({
@@ -95,7 +102,7 @@ export const InventoryView: React.FC = () => {
       setEntryNotes('');
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Error al registrar ingreso de libros');
+      setEntryModalError(err.message || 'Error al registrar ingreso de libros');
     } finally {
       setIsSubmitting(false);
     }
@@ -103,8 +110,9 @@ export const InventoryView: React.FC = () => {
 
   const handleCreateNonCommercialExit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setExitModalError(null);
     if (!exitProductId || exitQuantity <= 0 || exitJustification.trim().length < 5) {
-      alert('La justificación es obligatoria y debe tener al menos 5 caracteres (RN-07)');
+      setExitModalError('La justificación es obligatoria y debe tener al menos 5 caracteres.');
       return;
     }
     try {
@@ -121,7 +129,7 @@ export const InventoryView: React.FC = () => {
       setExitJustification('');
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Error al procesar la salida especial');
+      setExitModalError(err.message || 'Error al procesar la salida especial');
     } finally {
       setIsSubmitting(false);
     }
@@ -136,14 +144,11 @@ export const InventoryView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Control de Existencias e Inventario</h2>
-            <span className="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-              Sprint 2
-            </span>
           </div>
           <p className="text-sm text-slate-600 mt-1">
             {balanceData?.scope === 'GLOBAL'
               ? 'Matriz centralizada de existencias en Almacén Central y consignaciones multisede'
-              : `Inventario vendible asignado a ${user?.branch_name || 'su distribuidora'} (RN-05)`}
+              : `Inventario vendible asignado a ${user?.branch_name || 'su distribuidora'}`}
           </p>
         </div>
 
@@ -159,7 +164,10 @@ export const InventoryView: React.FC = () => {
           {isLogisticsOrAdmin && (
             <>
               <button
-                onClick={() => setShowEntryModal(true)}
+                onClick={() => {
+                  setEntryModalError(null);
+                  setShowEntryModal(true);
+                }}
                 className="flex items-center gap-1.5 bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow-xs cursor-pointer"
               >
                 <ArrowDownToLine className="w-4 h-4" />
@@ -167,11 +175,14 @@ export const InventoryView: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setShowExitModal(true)}
+                onClick={() => {
+                  setExitModalError(null);
+                  setShowExitModal(true);
+                }}
                 className="flex items-center gap-1.5 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition shadow-xs cursor-pointer"
               >
                 <ShieldAlert className="w-4 h-4" />
-                <span>Muestra / Merma (RN-07)</span>
+                <span>Registrar Muestra / Merma</span>
               </button>
             </>
           )}
@@ -190,7 +201,7 @@ export const InventoryView: React.FC = () => {
         <div className="bg-rose-50 border border-rose-300 rounded-xl p-4 shadow-xs">
           <div className="flex items-center gap-2 text-rose-900 font-bold text-sm mb-3">
             <AlertTriangle className="w-5 h-5 text-rose-600" />
-            <span>HU-08: Alertas Automáticas de Stock Crítico ({alerts.length})</span>
+            <span>Alertas de Stock Crítico ({alerts.length})</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {alerts.map((al, idx) => (
@@ -201,7 +212,7 @@ export const InventoryView: React.FC = () => {
                 <div>
                   <div className="flex justify-between items-start">
                     <span className="font-semibold text-slate-900 text-sm">{al.product_title}</span>
-                    <span className="bg-rose-100 text-rose-800 text-xs px-2 py-0.5 rounded-full font-bold">
+                    <span className="bg-rose-100 text-rose-800 border border-rose-200 text-xs px-2 py-0.5 rounded-md font-bold shrink-0 whitespace-nowrap">
                       {al.available_quantity} unid.
                     </span>
                   </div>
@@ -220,8 +231,8 @@ export const InventoryView: React.FC = () => {
 
       {/* HU-06: Matriz Global (Administrador / Logística) */}
       {balanceData?.scope === 'GLOBAL' && balanceData.matrix && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
+        <div className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b-2 border-slate-300 bg-slate-100/70 flex justify-between items-center">
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-indigo-600" />
               <h3 className="font-bold text-slate-900 text-base">Balance General de Inventario Multisede</h3>
@@ -232,8 +243,8 @@ export const InventoryView: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-slate-600 font-semibold text-xs uppercase tracking-wider">
+            <table className="min-w-full divide-y-2 divide-slate-300 text-sm">
+              <thead className="bg-slate-100/80 border-b-2 border-slate-300 text-slate-700 font-semibold text-xs uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3 text-left">Código / Título</th>
                   <th className="px-3 py-3 text-left">Nivel</th>
@@ -247,7 +258,7 @@ export const InventoryView: React.FC = () => {
                   <th className="px-4 py-3 text-right font-bold text-slate-900 bg-slate-100/60">Total Global</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y-2 divide-slate-200 bg-white">
                 {balanceData.matrix.length === 0 ? (
                   <tr>
                     <td colSpan={5 + branches.length} className="text-center py-8 text-slate-500">
@@ -315,22 +326,22 @@ export const InventoryView: React.FC = () => {
 
       {/* HU-06: Vista Restringida por Sede (Distribuidor) */}
       {balanceData?.scope === 'BRANCH' && balanceData.branchStock && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-200 bg-emerald-50/40 flex justify-between items-center">
+        <div className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden">
+          <div className="px-4 sm:px-6 py-3.5 border-b-2 border-slate-300 bg-emerald-50/40 flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-emerald-600" />
+              <Building2 className="w-5 h-5 text-emerald-600 shrink-0" />
               <h3 className="font-bold text-slate-900 text-base">
                 Stock Vendible en Mostrador ({user?.branch_name || 'Mi Sede'})
               </h3>
             </div>
-            <span className="text-xs text-emerald-800 font-semibold bg-emerald-100 px-2.5 py-0.5 rounded-full">
-              RN-05: Aislamiento Activo
+            <span className="text-xs text-emerald-800 font-semibold bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-md shrink-0 whitespace-nowrap">
+              Stock exclusivo de sede
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-slate-600 font-semibold text-xs uppercase tracking-wider">
+            <table className="min-w-full divide-y-2 divide-slate-300 text-sm">
+              <thead className="bg-slate-100/80 border-b-2 border-slate-300 text-slate-700 font-semibold text-xs uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3 text-left">Título del Libro</th>
                   <th className="px-4 py-3 text-right">Recibidos en Consignación</th>
@@ -338,7 +349,7 @@ export const InventoryView: React.FC = () => {
                   <th className="px-4 py-3 text-right font-bold text-slate-900 bg-emerald-50/50">Disponible</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y-2 divide-slate-200 bg-white">
                 {balanceData.branchStock.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="text-center py-8 text-slate-500">
@@ -377,20 +388,20 @@ export const InventoryView: React.FC = () => {
 
       {/* HU-07: Kardex de Salidas No Comerciales y Mermas (Solo Admin / Logística) */}
       {isLogisticsOrAdmin && exits.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden mt-6">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden mt-6">
+          <div className="px-6 py-4 border-b-2 border-slate-300 bg-slate-100/70 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-slate-600" />
               <h3 className="font-bold text-slate-900 text-sm">
-                Historial de Salidas Especiales, Muestras y Mermas Justificadas (RN-07)
+                Historial de Salidas Especiales, Muestras y Mermas Justificadas
               </h3>
             </div>
             <span className="text-xs text-slate-500">{exits.length} registros auditables</span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-slate-500 font-semibold uppercase">
+            <table className="min-w-full divide-y-2 divide-slate-300 text-xs">
+              <thead className="bg-slate-100/80 border-b-2 border-slate-300 text-slate-700 font-semibold uppercase">
                 <tr>
                   <th className="px-4 py-2.5 text-left">Fecha / Hora</th>
                   <th className="px-4 py-2.5 text-left">Título</th>
@@ -401,11 +412,11 @@ export const InventoryView: React.FC = () => {
                   <th className="px-4 py-2.5 text-left">Autorizado por</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-white">
+              <tbody className="divide-y-2 divide-slate-200 bg-white">
                 {exits.map((ex) => (
                   <tr key={ex.id}>
                     <td className="px-4 py-2.5 text-slate-500 whitespace-nowrap">
-                      {new Date(ex.created_at).toLocaleString('es-PE')}
+                      {formatDbDateTime(ex.created_at)}
                     </td>
                     <td className="px-4 py-2.5 font-medium text-slate-900">{ex.product_title}</td>
                     <td className="px-3 py-2.5">
@@ -432,11 +443,17 @@ export const InventoryView: React.FC = () => {
       {/* Modal: Ingreso de Libros desde Imprenta al Almacén Central (HU-04) */}
       {showEntryModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <ArrowDownToLine className="w-5 h-5 text-indigo-600" />
               <h3 className="font-bold text-slate-900 text-lg">Ingreso al Almacén Central</h3>
             </div>
+            {entryModalError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{entryModalError}</span>
+              </div>
+            )}
             <form onSubmit={handleCreateCentralEntry} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Título de la Publicación</label>
@@ -503,14 +520,21 @@ export const InventoryView: React.FC = () => {
       {/* Modal: Salida Especial / Merma Justificada (HU-07 / RN-07) */}
       {showExitModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
               <ShieldAlert className="w-5 h-5 text-rose-600" />
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Salida Especial o Merma</h3>
-                <p className="text-2xs text-rose-600 font-semibold uppercase">RN-07: Justificación Obligatoria</p>
+                <p className="text-2xs text-rose-600 font-semibold uppercase">Justificación obligatoria para auditoría</p>
               </div>
             </div>
+
+            {exitModalError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{exitModalError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleCreateNonCommercialExit} className="space-y-4">
               <div>
@@ -529,7 +553,7 @@ export const InventoryView: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Origen</label>
                   <select

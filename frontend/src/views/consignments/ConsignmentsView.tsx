@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { formatDbDateTime } from '../../utils/date';
 import type { Branch, CentralStock, Consignment, Product } from '../../types';
 import {
   AlertCircle,
@@ -41,6 +42,8 @@ export const ConsignmentsView: React.FC = () => {
   >([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createModalError, setCreateModalError] = useState<string | null>(null);
+  const [observeModalError, setObserveModalError] = useState<string | null>(null);
 
   const loadData = async () => {
     try {
@@ -87,12 +90,13 @@ export const ConsignmentsView: React.FC = () => {
 
   const handleCreateDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
+    setCreateModalError(null);
     if (!targetBranchId || dispatchItems.length === 0) return;
 
     // Validación básica
     for (const item of dispatchItems) {
       if (!item.productId || item.quantity <= 0) {
-        alert('Por favor configure productos válidos con cantidades mayores a 0');
+        setCreateModalError('Por favor configure productos válidos con cantidades mayores a 0.');
         return;
       }
     }
@@ -108,7 +112,7 @@ export const ConsignmentsView: React.FC = () => {
       setDispatchNotes('');
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Error al emitir el despacho en consignación');
+      setCreateModalError(err.message || 'Error al emitir el despacho en consignación');
     } finally {
       setIsSubmitting(false);
     }
@@ -120,13 +124,14 @@ export const ConsignmentsView: React.FC = () => {
       return;
     }
     try {
+      setError(null);
       setIsSubmitting(true);
       await api.consignments.confirm(consignment.id, {
         notes: 'Recepción 100% conforme sin discrepancias físicas'
       });
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Error al confirmar recepción');
+      setError(err.message || 'Error al confirmar recepción');
     } finally {
       setIsSubmitting(false);
     }
@@ -136,6 +141,7 @@ export const ConsignmentsView: React.FC = () => {
   const handleOpenObserveModal = (consignment: Consignment) => {
     setSelectedConsignment(consignment);
     setObserveNotes('');
+    setObserveModalError(null);
     setObservedItems(
       (consignment.items || []).map((it) => ({
         productId: it.product_id,
@@ -149,6 +155,7 @@ export const ConsignmentsView: React.FC = () => {
   const handleConfirmWithObservations = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedConsignment) return;
+    setObserveModalError(null);
 
     try {
       setIsSubmitting(true);
@@ -164,7 +171,7 @@ export const ConsignmentsView: React.FC = () => {
       setSelectedConsignment(null);
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Error al procesar la recepción observada');
+      setObserveModalError(err.message || 'Error al procesar la recepción observada');
     } finally {
       setIsSubmitting(false);
     }
@@ -205,9 +212,6 @@ export const ConsignmentsView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Despachos en Consignación</h2>
-            <span className="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-              HU-04 & HU-05
-            </span>
           </div>
           <p className="text-sm text-slate-600 mt-1">
             {isDistributor
@@ -238,11 +242,14 @@ export const ConsignmentsView: React.FC = () => {
 
           {isLogisticsOrAdmin && (
             <button
-              onClick={() => setShowCreateModal(true)}
+              onClick={() => {
+                setCreateModalError(null);
+                setShowCreateModal(true);
+              }}
               className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition shadow-xs cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>Nuevo Despacho (HU-04)</span>
+              <span>Nuevo Despacho</span>
             </button>
           )}
         </div>
@@ -288,7 +295,7 @@ export const ConsignmentsView: React.FC = () => {
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
                       Destino: <strong className="text-slate-800">{c.target_branch_name}</strong> • Enviado por:{' '}
-                      {c.dispatcher_name} • {new Date(c.created_at).toLocaleDateString('es-PE')}
+                      {c.dispatcher_name} • {formatDbDateTime(c.created_at)}
                     </div>
                   </div>
                 </div>
@@ -302,7 +309,7 @@ export const ConsignmentsView: React.FC = () => {
                       className="flex items-center gap-1.5 bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Conforme (HU-05)</span>
+                      <span>Recibido Conforme</span>
                     </button>
                     <button
                       onClick={() => handleOpenObserveModal(c)}
@@ -355,7 +362,7 @@ export const ConsignmentsView: React.FC = () => {
                 {c.received_at && (
                   <p className="text-2xs text-emerald-700 mt-1">
                     ✓ Confirmado por {c.receiver_name || 'Distribuidor'} el{' '}
-                    {new Date(c.received_at).toLocaleString('es-PE')}
+                    {formatDbDateTime(c.received_at)}
                   </p>
                 )}
               </div>
@@ -372,9 +379,16 @@ export const ConsignmentsView: React.FC = () => {
               <Truck className="w-5 h-5 text-indigo-600" />
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Nuevo Despacho en Consignación</h3>
-                <p className="text-2xs text-indigo-600 font-semibold uppercase">HU-04 • Valida Almacén Central (RN-01)</p>
+                <p className="text-2xs text-indigo-600 font-semibold uppercase">Envío de lotes desde Almacén Central</p>
               </div>
             </div>
+
+            {createModalError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{createModalError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleCreateDispatch} className="space-y-4">
               <div>
@@ -492,7 +506,7 @@ export const ConsignmentsView: React.FC = () => {
                   disabled={isSubmitting}
                   className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
                 >
-                  {isSubmitting ? 'Generando...' : 'Emitir Despacho (HU-04)'}
+                  {isSubmitting ? 'Generando...' : 'Emitir Despacho'}
                 </button>
               </div>
             </form>
@@ -509,10 +523,17 @@ export const ConsignmentsView: React.FC = () => {
               <div>
                 <h3 className="font-bold text-slate-900 text-lg">Recepción con Discrepancia Física</h3>
                 <p className="text-2xs text-rose-600 font-semibold uppercase">
-                  HU-05 • Despacho {selectedConsignment.dispatch_code}
+                  Despacho {selectedConsignment.dispatch_code}
                 </p>
               </div>
             </div>
+
+            {observeModalError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{observeModalError}</span>
+              </div>
+            )}
 
             <form onSubmit={handleConfirmWithObservations} className="space-y-4">
               <p className="text-xs text-slate-600">
