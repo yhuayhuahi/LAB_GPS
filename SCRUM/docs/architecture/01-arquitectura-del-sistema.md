@@ -82,8 +82,8 @@ El nivel cliente resuelve la interacción humana diferenciada por rol y contexto
 * **Destinatarios:** Administrador General de QSY y Encargado de Logística / Almacén Central.
 * **Entorno de Ejecución:** Aplicación Web de Página Única (SPA) ejecutada en cualquier navegador de escritorio moderno sobre laptops o PCs de oficina.
 * **Funciones:**
-  * Alta y gestión de distribuidoras aliadas ([`HU-02`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/user-stories/HU-02.md)).
-  * Parametrización del catálogo de libros, niveles, precios y comisiones fijas ([`HU-03`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/user-stories/HU-03.md)).
+  * Alta y gestión de distribuidoras aliadas ([`HU-02`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/user-stories/HU-02.md)).
+  * Parametrización del catálogo de libros, niveles, precios y comisiones fijas ([`HU-03`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/user-stories/HU-03.md)).
   * Emisión de remisiones de consignación y confirmación de lotes de imprenta.
   * Supervisión analítica consolidada y validación de liquidaciones diarias.
 

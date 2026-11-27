@@ -4,7 +4,7 @@
 * **Fecha:** 2026-10-14
 * **Autor:** Yourdyy (Scrum Master / Arquitecto de Software)
 * **Stack:** Node.js 26 (Alpine), Express.js, TypeScript 5.x, Zod, PostgreSQL 16 / SQLite 3
-* **Tareas Relacionadas:** [`TASK-01-01`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/tasks/TASK-01-01.md), [`TASK-01-03`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/tasks/TASK-01-03.md), [`TASK-01-04`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/tasks/TASK-01-04.md)
+* **Tareas Relacionadas:** [`TASK-01-01`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/tasks/TASK-01-01.md), [`TASK-01-03`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/tasks/TASK-01-03.md), [`TASK-01-04`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/tasks/TASK-01-04.md)
 
 ---
 

@@ -4,7 +4,7 @@
 * **Fecha:** 2026-10-14
 * **Autor:** Yourdyy (Scrum Master / Arquitecto de Software)
 * **Stack:** React, Vite, TypeScript, Tailwind CSS, Capacitor (Android APK), IndexedDB (`idb`), jsPDF
-* **Tareas Relacionadas:** [`TASK-01-01`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/tasks/TASK-01-01.md), [`TASK-01-05`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprint-backlog/tasks/TASK-01-05.md)
+* **Tareas Relacionadas:** [`TASK-01-01`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/tasks/TASK-01-01.md), [`TASK-01-05`](file:///home/tooboe/Documentos/AcademicProjects/Lab_GPS/SCRUM/sprints-archive/sprint-01/tasks/TASK-01-05.md)
 
 ---
 
